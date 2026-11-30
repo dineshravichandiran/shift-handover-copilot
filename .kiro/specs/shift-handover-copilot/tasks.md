@@ -3,7 +3,7 @@
 The project starts empty apart from this `.kiro` folder. Task 0 builds the baseline from
 `requirements.md` and `design.md`. Tasks 1 to 7 then extend and harden it.
 
-- [ ] 0. Build the baseline engine, UI and tests
+- [x] 0. Build the baseline engine, UI and tests
   - Scaffold a Vite + TypeScript (strict) project with Vitest and fast-check, following `steering/tech.md` and `steering/structure.md`
   - Implement `src/engine` (types, parse, thread, brief, render, sample) as described in `design.md`
   - Implement the two-panel UI (`src/main.ts`, `src/ui/dom.ts`, `src/ui/style.css`): notes input, shift title, current-time input, brief output, copy and download actions
