@@ -1,15 +1,104 @@
+/*
+ * Graveyard Shift theme. Deep indigo night is the default. A light theme is one attribute away.
+ * Everything here is plain CSS: no images, fonts or requests. The fog, horizon and ghost are gradients and shapes.
+ * Text colours are paired with their backgrounds below and checked in tests/theme.test.ts (WCAG AA, 4.5:1).
+ */
 :root {
-  --bg: #f6f7f9;
-  --panel: #ffffff;
-  --text: #1b2430;
-  --muted: #4b5766;
-  --border: #b8c0cc;
-  --accent: #1f4e8c;
-  --focus: #b45309;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: dark;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
-  color: var(--text);
-  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --bg: #0c0f2e;
+  --horizon: #1c1b52;
+  --panel: #151a47;
+  --field: #0f1338;
+  --line: #2b3170;
+  --text: #eceffd;
+  --muted: #b4bbe0;
+  --border: #4a5099;
+  --field-border: #6b73c4;
+  --accent: #a99cff;
+  --focus: #8fd3ff;
+  --critical: #ffb000;
+  --critical-wash: rgba(255, 176, 0, 0.09);
+
+  --button-bg: #a99cff;
+  --button-text: #0c0f2e;
+  --button-hover-bg: #c2b8ff;
+  --disabled-bg: #232853;
+  --disabled-text: #9aa2d0;
+
+  --chip-1-bg: #ffb000;
+  --chip-1-text: #1a1200;
+  --chip-2-bg: #2b3180;
+  --chip-2-text: #f1f3ff;
+  --chip-3-bg: #1c2160;
+  --chip-3-text: #d8dcff;
+  --chip-4-bg: #1d2253;
+  --chip-4-text: #c3c9ee;
+  --chip-due-bg: #0f4561;
+  --chip-due-text: #e9f8ff;
+  --chip-carried-bg: #1c4a3f;
+  --chip-carried-text: #e6fff6;
+  --chip-stale-bg: #3a2a6b;
+  --chip-stale-text: #f2ecff;
+  --ghost-body: #e3d9ff;
+  --ghost-eye: #3a2a6b;
+
+  --glow: rgba(124, 108, 240, 0.22);
+  --glow-strong: rgba(124, 108, 240, 0.4);
+  --fog-a: rgba(140, 130, 255, 0.16);
+  --fog-b: rgba(90, 110, 220, 0.14);
+  --horizon-line: rgba(169, 156, 255, 0.4);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f4f3fb;
+  --horizon: #e4e1f7;
+  --panel: #ffffff;
+  --field: #ffffff;
+  --line: #d9d6ee;
+  --text: #1b1f3a;
+  --muted: #454b72;
+  --border: #b4b0d8;
+  --field-border: #7f84ad;
+  --accent: #3b2fb0;
+  --focus: #1d4ed8;
+  --critical: #b45f00;
+  --critical-wash: rgba(255, 176, 0, 0.14);
+
+  --button-bg: #3b2fb0;
+  --button-text: #ffffff;
+  --button-hover-bg: #2c2290;
+  --disabled-bg: #e6e5f1;
+  --disabled-text: #565b80;
+
+  --chip-1-bg: #ffb000;
+  --chip-1-text: #1a1200;
+  --chip-2-bg: #e0dcfb;
+  --chip-2-text: #1b1f3a;
+  --chip-3-bg: #ebe9f8;
+  --chip-3-text: #2a2f58;
+  --chip-4-bg: #f0eff8;
+  --chip-4-text: #3c4166;
+  --chip-due-bg: #d6ecfb;
+  --chip-due-text: #0b2c45;
+  --chip-carried-bg: #d5f1e5;
+  --chip-carried-text: #0c3a2b;
+  --chip-stale-bg: #e6dcfb;
+  --chip-stale-text: #2a1456;
+  --ghost-body: #5b3fb8;
+  --ghost-eye: #e6dcfb;
+
+  --glow: rgba(91, 63, 184, 0.1);
+  --glow-strong: rgba(59, 47, 176, 0.16);
+  --fog-a: rgba(120, 110, 200, 0.14);
+  --fog-b: rgba(150, 140, 220, 0.12);
+  --horizon-line: rgba(91, 63, 184, 0.3);
 }
 
 * {
@@ -18,22 +107,76 @@
 
 body {
   margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  background:
+    radial-gradient(70rem 26rem at 50% -10rem, var(--glow), transparent 70%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg) 55%, var(--horizon) 100%);
+}
+
+/* Fog and horizon: decorative gradients behind the content. */
+body::before {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 45vh;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 80% at 15% 100%, var(--fog-a), transparent 70%),
+    radial-gradient(55% 70% at 85% 100%, var(--fog-b), transparent 70%);
+  background-size: 130% 100%;
+  background-repeat: no-repeat;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 18vh;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--horizon-line), transparent);
 }
 
 .app {
+  position: relative;
+  z-index: 1;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
+  padding: 1rem 1rem 3rem;
+}
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.app-title {
+  flex: 1 1 18rem;
+  min-width: 0;
 }
 
 .app-header h1 {
   margin: 0;
-  font-size: 1.6rem;
+  font-size: clamp(1.25rem, 4.5vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
 }
 
 .tagline {
-  margin: 0.25rem 0 1.25rem;
+  margin: 0.25rem 0 0;
   color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 .panels {
@@ -43,16 +186,32 @@ body {
   align-items: start;
 }
 
+.panels > * {
+  min-width: 0;
+}
+
 .panel {
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 1rem;
+  box-shadow: 0 14px 40px -18px var(--glow-strong);
 }
 
 .panel h2 {
   margin: 0 0 0.75rem;
-  font-size: 1.15rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0 0 1rem;
 }
 
 .field {
@@ -64,45 +223,61 @@ body {
 
 .field label {
   font-weight: 600;
+  font-size: 0.9rem;
 }
 
 input,
 textarea {
+  width: 100%;
+  max-width: 100%;
   font: inherit;
-  color: inherit;
+  color: var(--text);
+  background: var(--field);
   padding: 0.5rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--field-border);
   border-radius: 6px;
-  background: #fff;
 }
 
 textarea {
-  width: 100%;
   resize: vertical;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--mono);
   font-size: 0.9rem;
 }
 
 button {
   font: inherit;
+  font-weight: 600;
+  min-height: 2.5rem;
   padding: 0.45rem 0.9rem;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--button-bg);
   border-radius: 6px;
-  background: var(--accent);
-  color: #fff;
+  background: var(--button-bg);
+  color: var(--button-text);
   cursor: pointer;
   transition: background-color 0.15s ease;
 }
 
 button:hover:not(:disabled) {
-  background: #173b6b;
+  background: var(--button-hover-bg);
+  border-color: var(--button-hover-bg);
 }
 
 button:disabled {
-  background: #e3e6ea;
-  border-color: var(--border);
-  color: #4b5766;
+  background: var(--disabled-bg);
+  border-color: var(--field-border);
+  color: var(--disabled-text);
   cursor: not-allowed;
+}
+
+button.secondary {
+  background: transparent;
+  border-color: var(--field-border);
+  color: var(--text);
+}
+
+button.secondary:hover:not(:disabled) {
+  background: var(--line);
+  border-color: var(--field-border);
 }
 
 :focus-visible {
@@ -110,12 +285,60 @@ button:disabled {
   outline-offset: 2px;
 }
 
-.button-row {
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Previous handover: a native disclosure that keeps the editor short. */
+.previous {
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  background: var(--field);
+}
+
+.previous > summary {
+  cursor: pointer;
+  padding: 0.6rem 0.75rem;
+  font-weight: 600;
+  border-radius: 8px;
+}
+
+.previous[open] > summary {
+  border-bottom: 1px solid var(--line);
+  border-radius: 8px 8px 0 0;
+}
+
+.previous-body {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 0.5rem;
-  align-items: center;
-  margin: 0.5rem 0 1rem;
+  padding: 0.75rem;
+}
+
+.summary-note {
+  margin-left: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.summary-note:empty {
+  display: none;
+}
+
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
 }
 
 .action-status {
@@ -123,19 +346,26 @@ button:disabled {
 }
 
 .headline {
-  margin: 0;
-  font-weight: 600;
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  font-weight: 700;
+  background: var(--field);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  overflow-wrap: anywhere;
 }
 
 .brief-section {
-  margin-bottom: 1.25rem;
+  margin: 0 0 1.25rem;
 }
 
 .brief-section h3 {
-  margin: 0 0 0.5rem;
-  font-size: 1rem;
-  border-bottom: 2px solid var(--text);
-  padding-bottom: 0.25rem;
+  margin: 0 0 0.25rem;
+  padding-bottom: 0.35rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--accent);
 }
 
 .entries {
@@ -145,17 +375,38 @@ button:disabled {
 }
 
 .entry {
-  padding: 0.5rem 0;
-  border-bottom: 1px solid #dde1e7;
+  padding: 0.6rem 0.5rem 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  border-left: 3px solid transparent;
+  overflow-wrap: anywhere;
+}
+
+.entry-sev-1 {
+  border-left-color: var(--critical);
+  background: var(--critical-wash);
+}
+
+.entry-sev-2 {
+  border-left-color: var(--accent);
 }
 
 .entry p {
   margin: 0;
 }
 
+.entry-title {
+  margin-top: 0.25rem;
+}
+
+.entry-title strong {
+  font-family: var(--mono);
+  letter-spacing: 0.02em;
+}
+
 .entry-meta {
+  margin-top: 0.2rem;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 
 .chips {
@@ -169,66 +420,133 @@ button:disabled {
 }
 
 .chip {
-  display: inline-block;
-  padding: 0 0.5rem;
-  border: 2px solid var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 0.55rem;
+  border: 2px solid currentColor;
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  background: #fff;
+  line-height: 1.5;
+  letter-spacing: 0.03em;
 }
 
 .chip.sev-1 {
-  background: #fde8e8;
+  background: var(--chip-1-bg);
+  color: var(--chip-1-text);
   border-style: double;
   border-width: 4px;
 }
 
 .chip.sev-2 {
-  background: #fff1e0;
+  background: var(--chip-2-bg);
+  color: var(--chip-2-text);
   border-style: solid;
 }
 
 .chip.sev-3 {
-  background: #fffbe0;
+  background: var(--chip-3-bg);
+  color: var(--chip-3-text);
   border-style: dashed;
 }
 
 .chip.sev-4 {
-  background: #eef2f6;
+  background: var(--chip-4-bg);
+  color: var(--chip-4-text);
   border-style: dotted;
 }
 
 .chip.due-soon {
-  background: #e8f0fe;
-  text-transform: uppercase;
-}
-
-.chip.stale {
-  background: #f1e9f7;
-  border-style: solid;
-  font-style: italic;
+  background: var(--chip-due-bg);
+  color: var(--chip-due-text);
   text-transform: uppercase;
 }
 
 .chip.carried {
-  background: #e4f2ec;
-  border-style: solid;
+  background: var(--chip-carried-bg);
+  color: var(--chip-carried-text);
 }
 
-.hint {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.9rem;
+/* Stale: work that is being forgotten. The word "Stale" is always visible; the ghost is decoration. */
+.chip.stale {
+  background: var(--chip-stale-bg);
+  color: var(--chip-stale-text);
+  font-style: italic;
+  text-transform: uppercase;
+}
+
+.ghost {
+  display: inline-block;
+  flex: none;
+  width: 0.85em;
+  height: 1em;
+  background:
+    radial-gradient(circle at 32% 40%, var(--ghost-eye) 0 11%, transparent 12%),
+    radial-gradient(circle at 68% 40%, var(--ghost-eye) 0 11%, transparent 12%),
+    linear-gradient(var(--ghost-body), var(--ghost-body));
+  border-radius: 50% 50% 0 0 / 55% 55% 0 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 83% 84%, 66% 100%, 50% 84%, 33% 100%, 16% 84%, 0 100%);
 }
 
 .empty {
   color: var(--muted);
 }
 
+@keyframes fog-drift {
+  from {
+    background-position: 0% 0, 100% 0;
+  }
+  to {
+    background-position: 14% 0, 86% 0;
+  }
+}
+
+@keyframes ghost-bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-0.12em);
+  }
+}
+
+/* Motion is opt-in: only users who have not asked for reduced motion get the slow fog and the bobbing ghost. */
+@media (prefers-reduced-motion: no-preference) {
+  body::before {
+    animation: fog-drift 80s ease-in-out infinite alternate;
+  }
+
+  .chip.stale .ghost {
+    animation: ghost-bob 3.2s ease-in-out infinite alternate;
+  }
+}
+
 @media (max-width: 800px) {
   .panels {
     grid-template-columns: 1fr;
+  }
+
+  .app {
+    padding: 0.75rem 0.75rem 2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .panel {
+    padding: 0.75rem;
+  }
+
+  .toolbar > button {
+    flex: 1 1 auto;
+  }
+
+  .toolbar > .action-status {
+    flex-basis: 100%;
+  }
+
+  .app-header > button {
+    width: 100%;
   }
 }
 

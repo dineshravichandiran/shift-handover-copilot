@@ -12,6 +12,7 @@ import {
   renderSlack,
 } from './engine';
 import { copyText, downloadText, h, readStore, writeStore } from './ui/dom';
+import { applyTheme, loadTheme, otherTheme, saveTheme, themeButtonLabel } from './ui/theme';
 import { renderBriefView } from './ui/view';
 
 const STORE_KEY = 'graveyard-shift:v1';
@@ -38,16 +39,32 @@ function loadSaved(): Saved {
   }
 }
 
-function field(id: string, label: string, control: HTMLElement, hint?: HTMLElement): HTMLElement {
-  return h('div', { class: 'field' }, h('label', { for: id }, label), hint, control);
+function field(id: string, label: string, control: HTMLElement): HTMLElement {
+  return h('div', { class: 'field' }, h('label', { for: id }, label), control);
+}
+
+function previousNote(count: number, text: string): string {
+  if (text.trim() === '') return '';
+  return `${count} open ticket${count === 1 ? '' : 's'} read`;
 }
 
 /** Build the app inside root and wire it up. */
 export function mount(root: HTMLElement): void {
   const saved = loadSaved();
+  let theme = loadTheme();
+  applyTheme(theme);
+
+  const themeButton = h('button', { type: 'button', class: 'secondary' }, themeButtonLabel(theme));
+  themeButton.addEventListener('click', () => {
+    theme = otherTheme(theme);
+    applyTheme(theme);
+    saveTheme(theme);
+    themeButton.textContent = themeButtonLabel(theme);
+  });
+
   const title = h('input', { id: 'shift-title', type: 'text', autocomplete: 'off' });
   const now = h('input', { id: 'current-time', type: 'time' });
-  const notes = h('textarea', { id: 'notes', rows: 14, spellcheck: false });
+  const notes = h('textarea', { id: 'notes', rows: 12, spellcheck: false });
   const previous = h('textarea', {
     id: 'previous-handover',
     rows: 8,
@@ -59,6 +76,25 @@ export function mount(root: HTMLElement): void {
   notes.value = saved.notes;
   previous.value = saved.previous;
 
+  const summaryNote = h('span', { class: 'summary-note' });
+  const previousDetails = h(
+    'details',
+    { class: 'previous' },
+    h('summary', {}, 'Previous handover (optional)', ' ', summaryNote),
+    h(
+      'div',
+      { class: 'previous-body' },
+      h('label', { for: 'previous-handover', class: 'visually-hidden' }, 'Previous handover (optional)'),
+      h(
+        'p',
+        { class: 'hint', id: 'previous-hint' },
+        'Paste the Markdown brief from the last shift. Tickets it listed under Act first, Do this shift or Keep an eye on are marked Carried over. Nothing leaves your browser.',
+      ),
+      previous,
+    ),
+  );
+  previousDetails.open = saved.previous.trim() !== '';
+
   const headline = h('p', { class: 'headline', role: 'status' });
   const output = h('div', { class: 'output-body' });
   const status = h('span', { class: 'action-status', role: 'status' });
@@ -69,16 +105,14 @@ export function mount(root: HTMLElement): void {
     download: h('button', { type: 'button' }, 'Download .md'),
   };
 
-  const currentBrief = () =>
-    briefFromNotes(notes.value, {
-      shiftLabel: title.value,
-      now: now.value || null,
-      previousOpen: parsePreviousHandover(previous.value),
-    });
+  const currentBrief = (previousOpen = parsePreviousHandover(previous.value)) =>
+    briefFromNotes(notes.value, { shiftLabel: title.value, now: now.value || null, previousOpen });
 
   function update(): void {
-    const brief = currentBrief();
+    const previousOpen = parsePreviousHandover(previous.value);
+    const brief = currentBrief(previousOpen);
     headline.textContent = brief.headline;
+    summaryNote.textContent = previousNote(previousOpen.length, previous.value);
     output.replaceChildren(renderBriefView(brief));
     for (const button of Object.values(actions)) button.disabled = isEmpty(brief);
     writeStore(
@@ -106,14 +140,16 @@ export function mount(root: HTMLElement): void {
     now.value = SAMPLE_NOW;
     notes.value = SAMPLE_NOTES;
     previous.value = SAMPLE_PREVIOUS;
+    previousDetails.open = true;
     update();
   });
-  const clear = h('button', { type: 'button' }, 'Clear');
+  const clear = h('button', { type: 'button', class: 'secondary' }, 'Clear');
   clear.addEventListener('click', () => {
     title.value = '';
     now.value = '';
     notes.value = '';
     previous.value = '';
+    previousDetails.open = false;
     status.textContent = '';
     update();
   });
@@ -127,8 +163,13 @@ export function mount(root: HTMLElement): void {
       h(
         'header',
         { class: 'app-header' },
-        h('h1', {}, TITLE),
-        h('p', { class: 'tagline' }, 'Paste your shift notes and get a short brief for whoever takes over. Everything stays in your browser.'),
+        h(
+          'div',
+          { class: 'app-title' },
+          h('h1', {}, TITLE),
+          h('p', { class: 'tagline' }, 'Paste your shift notes and get a short brief for whoever takes over. Everything stays in your browser.'),
+        ),
+        themeButton,
       ),
       h(
         'div',
@@ -137,27 +178,18 @@ export function mount(root: HTMLElement): void {
           'section',
           { class: 'panel', 'aria-labelledby': 'input-heading' },
           h('h2', { id: 'input-heading' }, 'Your notes'),
+          h('div', { class: 'toolbar' }, loadSample, clear),
           field('shift-title', 'Shift title', title),
           field('current-time', 'Current time (24-hour, optional)', now),
           field('notes', 'Shift notes, one update per line', notes),
-          field(
-            'previous-handover',
-            'Previous handover (optional)',
-            previous,
-            h(
-              'p',
-              { class: 'hint', id: 'previous-hint' },
-              'Paste the Markdown brief from the last shift. Tickets it listed under Act first, Do this shift or Keep an eye on are marked Carried over. Nothing leaves your browser.',
-            ),
-          ),
-          h('div', { class: 'button-row' }, loadSample, clear),
+          previousDetails,
         ),
         h(
           'section',
           { class: 'panel', 'aria-labelledby': 'output-heading' },
           h('h2', { id: 'output-heading' }, 'Handover brief'),
           headline,
-          h('div', { class: 'button-row' }, actions.markdown, actions.slack, actions.download, status),
+          h('div', { class: 'toolbar' }, actions.markdown, actions.slack, actions.download, status),
           output,
         ),
       ),

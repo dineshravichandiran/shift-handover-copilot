@@ -29,7 +29,7 @@ The project starts empty apart from this `.kiro` folder. Task 0 builds the basel
   - Add table-driven tests for each new pattern; keep property 1 green
   - _Requirements: 1.2 to 1.6_
 
-- [ ] 4. Graveyard-shift theme
+- [x] 4. Graveyard-shift theme
   - Add a themed skin (fog, ghost mark, subtle glow) toggled by a button and remembered
   - Keep contrast above WCAG AA and respect reduced motion
   - _Requirements: 6.1 to 6.4_
