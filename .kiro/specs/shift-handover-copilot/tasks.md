@@ -23,7 +23,7 @@ The project starts empty apart from this `.kiro` folder. Task 0 builds the basel
   - Add a round-trip property test: `parse(renderMarkdown(brief))` finds every open ticket of `brief`
   - _Requirements: 2.1, 4.1_
 
-- [ ] 3. Harden the parser with more real-world patterns
+- [x] 3. Harden the parser with more real-world patterns
   - Support "P-1", "Sev 2", "Priority 1", and times like "3:05pm"
   - Support multiple customers in brackets and "cust: name" forms
   - Add table-driven tests for each new pattern; keep property 1 green

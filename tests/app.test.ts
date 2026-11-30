@@ -225,6 +225,28 @@ describe('Requirement 3.9 and the two-panel UI', () => {
     expect(root.querySelector('.output-body')?.textContent).not.toContain('<img');
   });
 
+  it('Task 3 shows every customer and reads the new severity and 12-hour time forms', () => {
+    const root = setup();
+    typeNotes(root, '3:05pm [Marlow Freight] [Quillon Labs] INC-1 Priority 1 api down cust: Bluebird Bakery, @mira');
+    expect(root.querySelector('.chip.sev-1')?.textContent).toBe('P1 Critical');
+    expect(root.querySelector('.entry-meta')?.textContent).toContain(
+      'Customers: Marlow Freight / Quillon Labs / Bluebird Bakery',
+    );
+    const time = root.querySelector('#current-time') as HTMLInputElement;
+    time.value = '18:04';
+    time.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(root.querySelector('.chip.stale')).toBeNull();
+    time.value = '18:05';
+    time.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(root.querySelector('.chip.stale')?.textContent).toBe('Stale');
+  });
+
+  it('Task 3 labels a single customer in the singular', () => {
+    const root = setup();
+    typeNotes(root, 'INC-1 P1 api down [Marlow Freight]');
+    expect(root.querySelector('.entry-meta')?.textContent).toBe('Customer: Marlow Freight');
+  });
+
   it('loads the fictional sample and flags due soon from its time', () => {
     const root = setup();
     button(root, 'Load sample shift').click();

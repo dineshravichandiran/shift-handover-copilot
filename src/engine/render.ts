@@ -17,7 +17,7 @@ function entryLabel(entry: BriefEntry, style: Style): string {
 
 function entryMeta(entry: BriefEntry): string[] {
   return [
-    entry.customer,
+    entry.customers.length > 0 ? entry.customers.join(' / ') : null,
     entry.owner === null ? null : `@${entry.owner}`,
     entry.due === null ? null : `due by ${entry.due}`,
     entry.dueSoon ? 'DUE SOON' : null,

@@ -9,7 +9,10 @@ export interface NoteItem {
   time: string | null;
   /** Normalised PREFIX-NUMBER, or null. */
   ticket: string | null;
+  /** First customer on the line, or null. */
   customer: string | null;
+  /** Every customer on the line, in order, from [brackets] and "cust: name". */
+  customers: string[];
   severity: Severity | null;
   /** State stated by this line, or null when the line says nothing about state. */
   status: Status | null;
@@ -28,7 +31,10 @@ export interface Thread {
   /** Ticket id, or `line-N` for a line without a ticket. */
   key: string;
   ticket: string | null;
+  /** First customer of the newest line that names one. */
   customer: string | null;
+  /** Every customer named on any line of the thread, in order, without repeats. */
+  customers: string[];
   /** Most severe (lowest number) across all lines. */
   severity: Severity | null;
   /** Decided by the latest line that states a status; open when none does. */

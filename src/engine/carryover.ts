@@ -1,4 +1,4 @@
-import { findTicket } from './parse';
+import { SEVERITY_WORD, findTicket } from './parse';
 import { SECTION_TITLES } from './types';
 
 const LINE_BREAK = /\r\n|\r|\n/;
@@ -6,7 +6,10 @@ const HEADING = /^ {0,3}(#{1,6})[ \t]+(.*\S)[ \t]*$/;
 const BULLET = /^\s*[-*+][ \t]+(.*)$/;
 const BOLD_LABEL = /^\*\*([^*]*)\*\*/;
 /** An optional severity, then a ticket id that starts the text. */
-const OWN_TICKET = /^(?:(?:P|SEV)[1-4][\s\u00b7:\u2013-]*)?((?:INC|CS|CASE|TKT|REQ|CHG)[\s#_-]{0,3}\d+\b)/i;
+const OWN_TICKET = new RegExp(
+  String.raw`^(?:${SEVERITY_WORD}[1-4][\s\u00b7:\u2013-]*)?((?:INC|CS|CASE|TKT|REQ|CHG)[\s#_-]{0,3}\d+\b)`,
+  'i',
+);
 const COUNT_SUFFIX = /\s*\(\d+\)$/;
 
 /** Section headings that hold open work. Resolved and FYI are left out on purpose. */
