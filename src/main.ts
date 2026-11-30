@@ -12,11 +12,23 @@ import {
   renderSlack,
 } from './engine';
 import { copyText, downloadText, h, readStore, writeStore } from './ui/dom';
+import { ariaKeyShortcuts, installShortcuts, isApplePlatform, shortcutFor } from './ui/shortcuts';
 import { applyTheme, loadTheme, otherTheme, saveTheme, themeButtonLabel } from './ui/theme';
-import { renderBriefView } from './ui/view';
+import { renderBriefView, renderShortcutHelp, shortcutHintId } from './ui/view';
 
 const STORE_KEY = 'graveyard-shift:v1';
 const TITLE = 'Graveyard Shift \u2014 The Haunted Handover Copilot';
+
+/** Removes the previous mount's keyboard listener, so mounting again never leaves two copies active. */
+let removeShortcuts: (() => void) | undefined;
+
+function shareButton(id: 'markdown' | 'slack', label: string): HTMLButtonElement {
+  return h('button', {
+    type: 'button',
+    'aria-keyshortcuts': ariaKeyShortcuts(shortcutFor(id)),
+    'aria-describedby': shortcutHintId(id),
+  }, label);
+}
 
 interface Saved {
   title: string;
@@ -98,10 +110,12 @@ export function mount(root: HTMLElement): void {
   const headline = h('p', { class: 'headline', role: 'status' });
   const output = h('div', { class: 'output-body' });
   const status = h('span', { class: 'action-status', role: 'status' });
+  const shortcutState = h('span', { class: 'shortcuts-state' });
+  const shortcutHelp = renderShortcutHelp(isApplePlatform(navigator.userAgent), shortcutState);
 
   const actions = {
-    markdown: h('button', { type: 'button' }, 'Copy Markdown'),
-    slack: h('button', { type: 'button' }, 'Copy for Slack'),
+    markdown: shareButton('markdown', 'Copy Markdown'),
+    slack: shareButton('slack', 'Copy for Slack'),
     download: h('button', { type: 'button' }, 'Download .md'),
   };
 
@@ -115,6 +129,7 @@ export function mount(root: HTMLElement): void {
     summaryNote.textContent = previousNote(previousOpen.length, previous.value);
     output.replaceChildren(renderBriefView(brief));
     for (const button of Object.values(actions)) button.disabled = isEmpty(brief);
+    shortcutState.textContent = isEmpty(brief) ? 'Inactive until there is something to hand over.' : '';
     writeStore(
       STORE_KEY,
       JSON.stringify({ title: title.value, notes: notes.value, now: now.value, previous: previous.value }),
@@ -126,8 +141,20 @@ export function mount(root: HTMLElement): void {
     status.textContent = ok ? `Copied ${name}` : 'Copy failed';
   }
 
-  actions.markdown.addEventListener('click', () => void copy(renderMarkdown, 'Markdown'));
-  actions.slack.addEventListener('click', () => void copy(renderSlack, 'for Slack'));
+  const copyActions = {
+    markdown: () => copy(renderMarkdown, 'Markdown'),
+    slack: () => copy(renderSlack, 'for Slack'),
+  };
+  actions.markdown.addEventListener('click', () => void copyActions.markdown());
+  actions.slack.addEventListener('click', () => void copyActions.slack());
+
+  /** The shortcuts run the same copy actions as the buttons, and do nothing while a button is disabled. */
+  removeShortcuts?.();
+  removeShortcuts = installShortcuts(document, (id) => {
+    if (actions[id].disabled) return false;
+    void copyActions[id]();
+    return true;
+  });
   actions.download.addEventListener('click', () => {
     const brief = currentBrief();
     downloadText(markdownFileName(brief), renderMarkdown(brief));
@@ -190,6 +217,7 @@ export function mount(root: HTMLElement): void {
           h('h2', { id: 'output-heading' }, 'Handover brief'),
           headline,
           h('div', { class: 'toolbar' }, actions.markdown, actions.slack, actions.download, status),
+          shortcutHelp,
           output,
         ),
       ),

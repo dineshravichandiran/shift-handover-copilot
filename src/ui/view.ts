@@ -1,5 +1,29 @@
 import { SECTION_IDS, SECTION_TITLES, SEVERITY_NAMES, isEmpty, type Brief, type BriefEntry } from '../engine';
 import { h, type Child } from './dom';
+import { SHORTCUTS, shortcutKeys, type ShortcutId } from './shortcuts';
+
+const SHORTCUT_NAMES: Record<ShortcutId, string> = { markdown: 'Copy Markdown', slack: 'Copy for Slack' };
+
+/** Id of the visible hint for a shortcut. The matching button points at it with aria-describedby. */
+export function shortcutHintId(id: ShortcutId): string {
+  return `shortcut-${id}`;
+}
+
+/** Visible legend for the copy shortcuts. `state` is filled by the caller when they are inactive. */
+export function renderShortcutHelp(apple: boolean, state: HTMLElement): HTMLElement {
+  const hints = SHORTCUTS.map((shortcut) => {
+    const keys = shortcutKeys(shortcut, apple).flatMap((key, index) => (index === 0 ? [h('kbd', {}, key)] : ['+', h('kbd', {}, key)]));
+    return h('span', { class: 'shortcut', id: shortcutHintId(shortcut.id) }, ...keys, ` ${SHORTCUT_NAMES[shortcut.id]}`);
+  });
+  return h(
+    'p',
+    { class: 'shortcuts' },
+    h('span', { class: 'shortcuts-title' }, 'Shortcuts'),
+    ...hints,
+    h('span', { class: 'shortcuts-note' }, 'Not while typing in a field.'),
+    state,
+  );
+}
 
 function chips(entry: BriefEntry): Child[] {
   return [

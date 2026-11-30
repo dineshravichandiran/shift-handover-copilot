@@ -30,12 +30,45 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   return el;
 }
 
+interface FocusSnapshot {
+  element: HTMLElement | null;
+  selection: { start: number; end: number; direction: 'forward' | 'backward' | 'none' } | null;
+}
+
+function takeFocusSnapshot(): FocusSnapshot {
+  const active = document.activeElement;
+  const element = active instanceof HTMLElement && active !== document.body ? active : null;
+  let selection: FocusSnapshot['selection'] = null;
+  if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
+    const { selectionStart, selectionEnd, selectionDirection } = element;
+    if (selectionStart !== null && selectionEnd !== null) {
+      selection = { start: selectionStart, end: selectionEnd, direction: selectionDirection ?? 'none' };
+    }
+  }
+  return { element, selection };
+}
+
+/** Put focus, and any text selection, back where it was before the fallback borrowed focus. */
+function restoreFocus({ element, selection }: FocusSnapshot): void {
+  if (!element || !element.isConnected) return;
+  element.focus({ preventScroll: true });
+  if (selection && (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement)) {
+    try {
+      element.setSelectionRange(selection.start, selection.end, selection.direction);
+    } catch {
+      // Some input types do not support selection ranges.
+    }
+  }
+}
+
 function copyWithTextarea(text: string): boolean {
+  const before = takeFocusSnapshot();
   const area = h('textarea', { readonly: true, 'aria-hidden': 'true', tabindex: -1 });
   area.value = text;
   area.style.position = 'fixed';
   area.style.opacity = '0';
   document.body.append(area);
+  area.focus({ preventScroll: true });
   area.select();
   let copied = false;
   try {
@@ -44,6 +77,7 @@ function copyWithTextarea(text: string): boolean {
     copied = false;
   }
   area.remove();
+  restoreFocus(before);
   return copied;
 }
 

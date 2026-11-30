@@ -34,7 +34,7 @@ The project starts empty apart from this `.kiro` folder. Task 0 builds the basel
   - Keep contrast above WCAG AA and respect reduced motion
   - _Requirements: 6.1 to 6.4_
 
-- [ ] 5. Accessibility and keyboard pass
+- [x] 5. Accessibility and keyboard pass
   - Keyboard shortcuts for copy actions; verify focus order and labels
   - Check contrast of every chip and section colour
   - _Requirements: 6.1 to 6.3_

@@ -46,6 +46,8 @@
   --chip-stale-text: #f2ecff;
   --ghost-body: #e3d9ff;
   --ghost-eye: #3a2a6b;
+  --kbd-bg: #232853;
+  --kbd-text: #eceffd;
 
   --glow: rgba(124, 108, 240, 0.22);
   --glow-strong: rgba(124, 108, 240, 0.4);
@@ -93,6 +95,8 @@
   --chip-stale-text: #2a1456;
   --ghost-body: #5b3fb8;
   --ghost-eye: #e6dcfb;
+  --kbd-bg: #eceaf9;
+  --kbd-text: #1b1f3a;
 
   --glow: rgba(91, 63, 184, 0.1);
   --glow-strong: rgba(59, 47, 176, 0.16);
@@ -493,32 +497,49 @@ button.secondary:hover:not(:disabled) {
   color: var(--muted);
 }
 
-@keyframes fog-drift {
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 1rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.shortcuts-title {
+  font-weight: 700;
+}
+
+.shortcuts-state:empty {
+  display: none;
+}
+
+kbd {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  padding: 0 0.35em;
+  background: var(--kbd-bg);
+  color: var(--kbd-text);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+}
+
+/* The ghost stays still. The fog fades in once, in four seconds, for users who have not asked for reduced motion. */
+@keyframes fog-rise {
   from {
-    background-position: 0% 0, 100% 0;
+    opacity: 0;
   }
   to {
-    background-position: 14% 0, 86% 0;
+    opacity: 1;
   }
 }
 
-@keyframes ghost-bob {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-0.12em);
-  }
-}
-
-/* Motion is opt-in: only users who have not asked for reduced motion get the slow fog and the bobbing ghost. */
 @media (prefers-reduced-motion: no-preference) {
   body::before {
-    animation: fog-drift 80s ease-in-out infinite alternate;
-  }
-
-  .chip.stale .ghost {
-    animation: ghost-bob 3.2s ease-in-out infinite alternate;
+    animation: fog-rise 4s ease-out 1 both;
   }
 }
 
