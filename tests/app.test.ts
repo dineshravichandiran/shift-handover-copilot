@@ -121,6 +121,23 @@ describe('Requirement 3.9 and the two-panel UI', () => {
     expect(root.querySelector('.headline')?.textContent).toBe('1 open, 1 P1, 0 P2, 1 need action, 1 resolved');
   });
 
+  it('Task 1 shows a Stale chip and a stale count in the live headline', () => {
+    const root = setup();
+    typeNotes(root, '09:00 INC-1 P1 down\n11:30 INC-2 P3 slow');
+    expect(root.querySelector('.chip.stale')).toBeNull();
+    expect(root.querySelector('.headline')?.textContent).not.toContain('stale');
+    const time = root.querySelector('#current-time') as HTMLInputElement;
+    time.value = '12:00';
+    time.dispatchEvent(new Event('input', { bubbles: true }));
+    const chips = [...root.querySelectorAll('.chip.stale')];
+    expect(chips.map((c) => c.textContent)).toEqual(['Stale']);
+    expect(root.querySelector('.headline')?.textContent).toBe('2 open, 1 P1, 0 P2, 1 need action, 0 resolved, 1 stale');
+    expect(root.textContent).toContain('Last update 09:00');
+    time.value = '11:59';
+    time.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(root.querySelector('.chip.stale')).toBeNull();
+  });
+
   it('loads the fictional sample and flags due soon from its time', () => {
     const root = setup();
     button(root, 'Load sample shift').click();

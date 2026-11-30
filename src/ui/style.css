@@ -204,6 +204,13 @@ button:disabled {
   text-transform: uppercase;
 }
 
+.chip.stale {
+  background: #f1e9f7;
+  border-style: solid;
+  font-style: italic;
+  text-transform: uppercase;
+}
+
 .empty {
   color: var(--muted);
 }

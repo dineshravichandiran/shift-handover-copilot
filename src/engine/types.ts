@@ -64,6 +64,8 @@ export const SEVERITY_NAMES: Record<Severity, string> = {
 
 export interface BriefEntry extends Thread {
   dueSoon: boolean;
+  /** Open for 180 minutes or more since the last recorded update. Needs a current time. */
+  stale: boolean;
 }
 
 export interface BriefStats {
@@ -72,6 +74,8 @@ export interface BriefStats {
   p2: number;
   needAction: number;
   resolved: number;
+  /** Open threads flagged stale. */
+  stale: number;
   fyi: number;
   total: number;
 }

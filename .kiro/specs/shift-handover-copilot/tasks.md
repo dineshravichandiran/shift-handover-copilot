@@ -11,7 +11,7 @@ The project starts empty apart from this `.kiro` folder. Task 0 builds the basel
   - Add a fictional sample night shift (no real customers, tickets or people)
   - _Requirements: 1 to 6_
 
-- [ ] 1. Add stale-ticket detection
+- [x] 1. Add stale-ticket detection
   - Add a `stale` flag to open threads with no update for 3 or more hours before the current time (wrap past midnight)
   - Show a "Stale" chip and count it in the headline
   - Add unit tests and a property test: an open thread whose last update is within 3 hours is never stale

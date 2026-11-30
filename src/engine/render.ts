@@ -21,6 +21,7 @@ function entryMeta(entry: BriefEntry): string[] {
     entry.owner === null ? null : `@${entry.owner}`,
     entry.due === null ? null : `due by ${entry.due}`,
     entry.dueSoon ? 'DUE SOON' : null,
+    entry.stale ? 'STALE' : null,
   ].filter((part) => part !== null);
 }
 

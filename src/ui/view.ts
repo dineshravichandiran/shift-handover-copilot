@@ -7,6 +7,7 @@ function chips(entry: BriefEntry): Child[] {
       ? null
       : h('span', { class: `chip sev-${entry.severity}` }, `P${entry.severity} ${SEVERITY_NAMES[entry.severity]}`),
     entry.dueSoon ? h('span', { class: 'chip due-soon' }, 'Due soon') : null,
+    entry.stale ? h('span', { class: 'chip stale' }, 'Stale') : null,
   ];
 }
 
@@ -15,6 +16,7 @@ function metaParts(entry: BriefEntry): string[] {
     entry.customer === null ? null : `Customer: ${entry.customer}`,
     entry.owner === null ? null : `Owner: @${entry.owner}`,
     entry.due === null ? null : `Due by ${entry.due}`,
+    entry.stale && entry.lastTime !== null ? `Last update ${entry.lastTime}` : null,
     entry.latest === null ? null : `Latest: ${entry.latest}`,
   ].filter((part) => part !== null);
 }
