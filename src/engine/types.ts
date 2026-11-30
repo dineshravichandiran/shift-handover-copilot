@@ -66,6 +66,8 @@ export interface BriefEntry extends Thread {
   dueSoon: boolean;
   /** Open for 180 minutes or more since the last recorded update. Needs a current time. */
   stale: boolean;
+  /** The ticket was open at the start of the shift, per the previous handover. */
+  carriedOver: boolean;
 }
 
 export interface BriefStats {
@@ -89,6 +91,8 @@ export interface Brief {
 
 export interface BriefOptions {
   shiftLabel?: string;
+  /** Normalised ticket ids that were open in the previous handover. */
+  previousOpen?: readonly string[];
   /** Current time as HH:MM. Enables due-soon flags. */
   now?: string | null;
 }

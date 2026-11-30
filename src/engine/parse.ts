@@ -42,7 +42,8 @@ function splitTime(raw: string): { time: string | null; summary: string } {
   return { time: null, summary: raw.trim() };
 }
 
-function findTicket(text: string): string | null {
+/** First ticket id in the text, normalised to PREFIX-NUMBER, or null. */
+export function findTicket(text: string): string | null {
   const m = new RegExp(TICKET.source, 'i').exec(text);
   return m ? `${m[1].toUpperCase()}-${m[2]}` : null;
 }

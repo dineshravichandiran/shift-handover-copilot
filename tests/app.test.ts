@@ -138,6 +138,93 @@ describe('Requirement 3.9 and the two-panel UI', () => {
     expect(root.querySelector('.chip.stale')).toBeNull();
   });
 
+  it('Task 2 has a labelled, optional previous handover input after the notes', () => {
+    const root = setup();
+    const label = root.querySelector('label[for="previous-handover"]');
+    expect(label?.textContent).toBe('Previous handover (optional)');
+    const areas = root.querySelectorAll('textarea');
+    expect(areas).toHaveLength(2);
+    expect(areas[0].id).toBe('notes');
+    expect(areas[1].id).toBe('previous-handover');
+    expect(areas[1].getAttribute('aria-describedby')).toBe('previous-hint');
+    expect(root.querySelector('#previous-hint')).not.toBeNull();
+    expect(root.querySelector('.chip.carried')).toBeNull();
+  });
+
+  it('Task 2 marks carried over tickets live as the previous handover is typed', () => {
+    const root = setup();
+    typeNotes(root, 'INC-1 P1 down\nINC-2 P3 slow\nINC-3 P2 api\nINC-4 new');
+    expect(root.querySelector('.chip.carried')).toBeNull();
+    const previous = root.querySelector('#previous-handover') as HTMLTextAreaElement;
+    previous.value = [
+      '## Act first',
+      '- **P1 \u00b7 INC-1** blocked by INC-4',
+      '## Resolved',
+      '- **P3 \u00b7 INC-2** fixed',
+      '## Keep an eye on',
+      '- **P2 \u00b7 INC-3** api',
+    ].join('\n');
+    previous.dispatchEvent(new Event('input', { bubbles: true }));
+    const marked = [...root.querySelectorAll('li.entry')]
+      .filter((li) => li.querySelector('.chip.carried')?.textContent === 'Carried over')
+      .map((li) => li.querySelector('strong')?.textContent);
+    expect(marked).toEqual(['INC-1', 'INC-3']);
+    expect(root.querySelector('.headline')?.textContent).toBe('4 open, 1 P1, 1 P2, 2 need action, 0 resolved');
+    previous.value = '';
+    previous.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(root.querySelector('.chip.carried')).toBeNull();
+  });
+
+  it('Task 2 loads a fictional previous handover with the sample so carry-over shows at once', () => {
+    const root = setup();
+    button(root, 'Load sample shift').click();
+    expect((root.querySelector('#previous-handover') as HTMLTextAreaElement).value).toContain('## Act first');
+    const marked = [...root.querySelectorAll('li.entry')]
+      .filter((li) => li.querySelector('.chip.carried'))
+      .map((li) => li.querySelector('strong')?.textContent)
+      .sort();
+    expect(marked).toEqual(['INC-4821', 'REQ-2088', 'TKT-7755']);
+  });
+
+  it('Task 2 Clear resets both notes and the previous handover', () => {
+    const root = setup();
+    button(root, 'Load sample shift').click();
+    button(root, 'Clear').click();
+    for (const area of root.querySelectorAll('textarea')) expect((area as HTMLTextAreaElement).value).toBe('');
+    expect(root.querySelector('.chip.carried')).toBeNull();
+    expect(JSON.parse(localStorage.getItem('graveyard-shift:v1') ?? '{}')).toMatchObject({ notes: '', previous: '' });
+  });
+
+  it('Task 2 saves the previous handover and restores it on the next visit', () => {
+    const first = setup();
+    typeNotes(first, 'INC-1 P1 down');
+    const previous = first.querySelector('#previous-handover') as HTMLTextAreaElement;
+    previous.value = '## Act first\n- **INC-1** a';
+    previous.dispatchEvent(new Event('input', { bubbles: true }));
+    const second = setup();
+    expect((second.querySelector('#previous-handover') as HTMLTextAreaElement).value).toContain('INC-1');
+    expect(second.querySelector('.chip.carried')?.textContent).toBe('Carried over');
+  });
+
+  it('Task 2 still reads state saved before the previous handover existed', () => {
+    localStorage.setItem('graveyard-shift:v1', JSON.stringify({ title: 'Old', notes: 'INC-7 P1 down', now: '08:00' }));
+    const root = setup();
+    expect((root.querySelector('textarea') as HTMLTextAreaElement).value).toBe('INC-7 P1 down');
+    expect((root.querySelector('#previous-handover') as HTMLTextAreaElement).value).toBe('');
+    expect((root.querySelector('#shift-title') as HTMLInputElement).value).toBe('Old');
+    expect(root.querySelector('.headline')?.textContent).toContain('1 open');
+  });
+
+  it('Task 2 shows previous handover text only as plain text and keeps it out of the page', () => {
+    const root = setup();
+    typeNotes(root, 'INC-1 P1 down');
+    const previous = root.querySelector('#previous-handover') as HTMLTextAreaElement;
+    previous.value = '## Act first\n- **INC-1** <img src=x onerror=alert(1)>';
+    previous.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(root.querySelector('img')).toBeNull();
+    expect(root.querySelector('.output-body')?.textContent).not.toContain('<img');
+  });
+
   it('loads the fictional sample and flags due soon from its time', () => {
     const root = setup();
     button(root, 'Load sample shift').click();

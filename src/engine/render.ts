@@ -22,6 +22,7 @@ function entryMeta(entry: BriefEntry): string[] {
     entry.due === null ? null : `due by ${entry.due}`,
     entry.dueSoon ? 'DUE SOON' : null,
     entry.stale ? 'STALE' : null,
+    entry.carriedOver ? 'CARRIED OVER' : null,
   ].filter((part) => part !== null);
 }
 

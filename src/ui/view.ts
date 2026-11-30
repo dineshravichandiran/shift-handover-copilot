@@ -8,6 +8,7 @@ function chips(entry: BriefEntry): Child[] {
       : h('span', { class: `chip sev-${entry.severity}` }, `P${entry.severity} ${SEVERITY_NAMES[entry.severity]}`),
     entry.dueSoon ? h('span', { class: 'chip due-soon' }, 'Due soon') : null,
     entry.stale ? h('span', { class: 'chip stale' }, 'Stale') : null,
+    entry.carriedOver ? h('span', { class: 'chip carried' }, 'Carried over') : null,
   ];
 }
 

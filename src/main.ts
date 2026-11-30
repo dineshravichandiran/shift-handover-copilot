@@ -2,10 +2,12 @@ import './ui/style.css';
 import {
   SAMPLE_NOTES,
   SAMPLE_NOW,
+  SAMPLE_PREVIOUS,
   SAMPLE_TITLE,
   briefFromNotes,
   isEmpty,
   markdownFileName,
+  parsePreviousHandover,
   renderMarkdown,
   renderSlack,
 } from './engine';
@@ -19,23 +21,25 @@ interface Saved {
   title: string;
   notes: string;
   now: string;
+  previous: string;
 }
 
+/** Reads saved state. Older saves without a previous handover load with it empty. */
 function loadSaved(): Saved {
-  const empty: Saved = { title: '', notes: '', now: '' };
+  const empty: Saved = { title: '', notes: '', now: '', previous: '' };
   try {
     const parsed: unknown = JSON.parse(readStore(STORE_KEY) ?? '{}');
     if (typeof parsed !== 'object' || parsed === null) return empty;
     const record = parsed as Record<string, unknown>;
     const text = (key: string): string => (typeof record[key] === 'string' ? (record[key] as string) : '');
-    return { title: text('title'), notes: text('notes'), now: text('now') };
+    return { title: text('title'), notes: text('notes'), now: text('now'), previous: text('previous') };
   } catch {
     return empty;
   }
 }
 
-function field(id: string, label: string, control: HTMLElement): HTMLElement {
-  return h('div', { class: 'field' }, h('label', { for: id }, label), control);
+function field(id: string, label: string, control: HTMLElement, hint?: HTMLElement): HTMLElement {
+  return h('div', { class: 'field' }, h('label', { for: id }, label), hint, control);
 }
 
 /** Build the app inside root and wire it up. */
@@ -44,9 +48,16 @@ export function mount(root: HTMLElement): void {
   const title = h('input', { id: 'shift-title', type: 'text', autocomplete: 'off' });
   const now = h('input', { id: 'current-time', type: 'time' });
   const notes = h('textarea', { id: 'notes', rows: 14, spellcheck: false });
+  const previous = h('textarea', {
+    id: 'previous-handover',
+    rows: 8,
+    spellcheck: false,
+    'aria-describedby': 'previous-hint',
+  });
   title.value = saved.title;
   now.value = saved.now;
   notes.value = saved.notes;
+  previous.value = saved.previous;
 
   const headline = h('p', { class: 'headline', role: 'status' });
   const output = h('div', { class: 'output-body' });
@@ -58,14 +69,22 @@ export function mount(root: HTMLElement): void {
     download: h('button', { type: 'button' }, 'Download .md'),
   };
 
-  const currentBrief = () => briefFromNotes(notes.value, { shiftLabel: title.value, now: now.value || null });
+  const currentBrief = () =>
+    briefFromNotes(notes.value, {
+      shiftLabel: title.value,
+      now: now.value || null,
+      previousOpen: parsePreviousHandover(previous.value),
+    });
 
   function update(): void {
     const brief = currentBrief();
     headline.textContent = brief.headline;
     output.replaceChildren(renderBriefView(brief));
     for (const button of Object.values(actions)) button.disabled = isEmpty(brief);
-    writeStore(STORE_KEY, JSON.stringify({ title: title.value, notes: notes.value, now: now.value }));
+    writeStore(
+      STORE_KEY,
+      JSON.stringify({ title: title.value, notes: notes.value, now: now.value, previous: previous.value }),
+    );
   }
 
   async function copy(render: typeof renderMarkdown, name: string): Promise<void> {
@@ -86,6 +105,7 @@ export function mount(root: HTMLElement): void {
     title.value = SAMPLE_TITLE;
     now.value = SAMPLE_NOW;
     notes.value = SAMPLE_NOTES;
+    previous.value = SAMPLE_PREVIOUS;
     update();
   });
   const clear = h('button', { type: 'button' }, 'Clear');
@@ -93,10 +113,11 @@ export function mount(root: HTMLElement): void {
     title.value = '';
     now.value = '';
     notes.value = '';
+    previous.value = '';
     status.textContent = '';
     update();
   });
-  for (const el of [title, now, notes]) el.addEventListener('input', update);
+  for (const el of [title, now, notes, previous]) el.addEventListener('input', update);
 
   document.title = TITLE;
   root.replaceChildren(
@@ -119,6 +140,16 @@ export function mount(root: HTMLElement): void {
           field('shift-title', 'Shift title', title),
           field('current-time', 'Current time (24-hour, optional)', now),
           field('notes', 'Shift notes, one update per line', notes),
+          field(
+            'previous-handover',
+            'Previous handover (optional)',
+            previous,
+            h(
+              'p',
+              { class: 'hint', id: 'previous-hint' },
+              'Paste the Markdown brief from the last shift. Tickets it listed under Act first, Do this shift or Keep an eye on are marked Carried over. Nothing leaves your browser.',
+            ),
+          ),
           h('div', { class: 'button-row' }, loadSample, clear),
         ),
         h(

@@ -3,6 +3,29 @@ export const SAMPLE_TITLE = 'Night shift: Tuesday into Wednesday';
 
 export const SAMPLE_NOW = '05:00';
 
+/**
+ * Fictional handover from the shift before. INC-4821, REQ-2088 and TKT-7755 were open,
+ * so they show as carried over. CS-1050 was resolved. CHG-3302 is only mentioned in a
+ * description, so it is not carried over.
+ */
+export const SAMPLE_PREVIOUS = [
+  '# Evening shift: Monday into Tuesday',
+  '',
+  '3 open, 1 P1, 0 P2, 2 need action, 1 resolved',
+  '',
+  '## Act first',
+  '- **P1 \u00b7 INC-4821** payments API timeouts (Marlow Freight, @mira, due by 06:00) Latest: waiting on CHG-3302 approvals.',
+  '',
+  '## Do this shift',
+  '- **REQ-2088** new VPN accounts for onboarding (@priya)',
+  '',
+  '## Keep an eye on',
+  '- **P4 \u00b7 TKT-7755** printer firmware question (Quillon Labs)',
+  '',
+  '## Resolved',
+  '- **P2 \u00b7 CS-1050** card reader firmware rollout',
+].join('\n');
+
 export const SAMPLE_NOTES = [
   '22:05 [Marlow Freight] INC-4821 P1 payments API timeouts, @mira investigating',
   '22:40 CS-1190 [Bluebird Bakery] P3 login emails delayed, @tomas to follow up by 07:30',

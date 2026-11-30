@@ -17,7 +17,7 @@ The project starts empty apart from this `.kiro` folder. Task 0 builds the basel
   - Add unit tests and a property test: an open thread whose last update is within 3 hours is never stale
   - _Requirements: 3.8, 3.9_
 
-- [ ] 2. Carry over open items from the previous handover
+- [x] 2. Carry over open items from the previous handover
   - Accept a pasted previous brief (Markdown) and extract its open ticket ids
   - Mark threads that were already open at the start of the shift as "Carried over"
   - Add a round-trip property test: `parse(renderMarkdown(brief))` finds every open ticket of `brief`

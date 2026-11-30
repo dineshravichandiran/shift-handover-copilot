@@ -81,6 +81,7 @@ function makeHeadline(stats: BriefStats): string {
 export function buildBrief(threads: Thread[], options: BriefOptions = {}): Brief {
   const now = options.now ?? null;
   const nowMinutes = now === null ? null : parseClock(now);
+  const previousOpen = new Set(options.previousOpen ?? []);
   const sections: Brief['sections'] = { actFirst: [], doThisShift: [], watch: [], resolved: [], fyi: [] };
   for (const thread of threads) {
     const id = sectionFor(thread);
@@ -89,6 +90,7 @@ export function buildBrief(threads: Thread[], options: BriefOptions = {}): Brief
       ...thread,
       dueSoon: isOpen && isDueSoon(thread.due, now),
       stale: isOpen && id !== 'fyi' && isStale(thread.lastTime, now),
+      carriedOver: thread.ticket !== null && previousOpen.has(thread.ticket),
     };
     sections[id].push(entry);
   }

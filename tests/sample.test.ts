@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SAMPLE_NOTES, SAMPLE_TITLE, briefFromNotes, parseNotes } from '../src/engine';
+import { SAMPLE_NOTES, SAMPLE_PREVIOUS, SAMPLE_TITLE, briefFromNotes, parseNotes } from '../src/engine';
 
 const FICTIONAL_CUSTOMERS = ['Marlow Freight', 'Bluebird Bakery', 'Quillon Labs'];
 const FICTIONAL_PEOPLE = ['mira', 'tomas', 'priya'];
@@ -17,6 +17,15 @@ describe('Requirement 5.4: fictional sample', () => {
   it('R5.4 contains no URLs, email addresses or phone numbers', () => {
     const text = `${SAMPLE_TITLE}\n${SAMPLE_NOTES}`;
     expect(text).not.toMatch(/https?:|www\.|[\w.]+@[\w.]+\.\w+|\+?\d[\d ()-]{8,}/i);
+  });
+
+  it('R5.4 the previous handover also uses only invented customers, people and tickets', () => {
+    const owners = [...SAMPLE_PREVIOUS.matchAll(/@(\w+)/g)].map((m) => m[1]);
+    expect(owners.length).toBeGreaterThan(0);
+    for (const owner of owners) expect(FICTIONAL_PEOPLE).toContain(owner);
+    const customers = [...SAMPLE_PREVIOUS.matchAll(/\(([A-Z][\w ]+?)[,)]/g)].map((m) => m[1]);
+    for (const customer of customers) expect(FICTIONAL_CUSTOMERS).toContain(customer);
+    expect(SAMPLE_PREVIOUS).not.toMatch(/https?:|www\.|[\w.]+@[\w.]+\.\w+|\+?\d[\d ()-]{8,}/i);
   });
 
   it('shows every section so the demo is useful', () => {
