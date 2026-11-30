@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run tests when engine files are saved",
+      "trigger": "PostFileSave",
+      "description": "Runs the full npm test suite, including the fast-check property tests, whenever a TypeScript file under src/engine is saved.",
+      "matcher": "^(?!.*node_modules)(.*[/\\\\])?src[/\\\\]engine[/\\\\].+\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npm test",
+        "timeout": 120
+      }
+    }
+  ]
+}

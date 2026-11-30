@@ -39,7 +39,7 @@ The project starts empty apart from this `.kiro` folder. Task 0 builds the basel
   - Check contrast of every chip and section colour
   - _Requirements: 6.1 to 6.3_
 
-- [ ] 6. Agent hooks for the workflow
+- [x] 6. Agent hooks for the workflow
   - Hook: run the test suite when a file under `src/engine` is saved
   - Hook: when `requirements.md` changes, check each requirement still maps to a test
   - _Requirements: all_
