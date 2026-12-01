@@ -2,7 +2,9 @@
 
 Paste messy shift notes. Get a short, prioritised handover brief that the next engineer can read in under a minute.
 
-<!-- Reviewer: add the verified live URL and a real screenshot here after deployment. -->
+[Open the live demo](https://shift-handover-copilot.vercel.app/)
+
+![Fictional shift at 05:00 showing the stale P1 incident and carried-over work](docs/graveyard-shift-demo.jpg)
 
 ## The story
 
